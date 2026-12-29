@@ -1,0 +1,59 @@
+# 测试目的：验证多分类间隔损失的批量输入与标签一一对应，同时命中首尾类别。
+# API 名称：torch.nn.MultiMarginLoss
+# API 签名：torch.nn.MultiMarginLoss(p=1, margin=1.0, weight=None, size_average=None, reduce=None, reduction='mean')
+#
+# 覆盖维度表：
+# | 覆盖维度 | 说明 | 覆盖情况 |
+# | --- | --- | --- |
+# | shape | 输入 [N,C] 与标签 [N] | 批量输入，N、C 均至少为 2 |
+# | dtype | 输入和标签类型 | FP32 输入、INT64 标签 |
+# | device | CPU、GPU、NPU | 待执行 |
+# | 参数枚举 | p、reduction | p=1，reduction 使用默认值 |
+# | 可选参数 | 构造参数 | 仅显式传 p |
+# | in-place 变体 | 原地损失计算 | 不适用，当前接口无原地变体 |
+# | out= 参数 | 预分配输出 | 不适用，接口不接受 out |
+# | 广播 | 标签与输入广播 | 不适用，每个样本对应一个标签 |
+# | 连续性 | 连续、非连续输入 | 未构造非连续视图 |
+# | 混合设备输入 | 输入和标签位于不同设备 | 未覆盖 |
+# | 异常路径 | 非法标签 | 未覆盖 |
+#
+# 未覆盖项及原因：
+# - 每条都固定首尾两类，未覆盖单样本。仅抽取 FP32 批量输入，未覆盖其他类型和非连续视图。
+# - 本例固定 p=1，未覆盖省略 p、p=2、非默认 margin、其他 reduction 和带权重调用。
+# - 生成器只构造合法标签，异设备和越界标签的负例另列。
+#
+# 注意：CPU 提供 Golden，GPU 提供对照。首两个标签应为 0 和 C-1。
+name: torch.nn.MultiMarginLoss
+api: pytorch
+api_type: method
+generate: margin_labels
+standard: {acc: cv_fused_double_benchmark}
+dtype_numbers: 6
+extra_numbers: 0
+backward: false
+method_inputs:
+  - name: p
+    type: attr
+    dtypes: {values: [int]}
+    ranges:
+      valid: {values: [1]}
+inputs:
+  - name: input
+    type: tensor
+    dtypes: {values: [fp32]}
+    shapes:
+      dim_numbers: {values: [2]}
+      dim_values:
+        - {values: [3, 8, 16]}
+        - {values: [5, 7, 32]}
+    ranges:
+      valid: {values: [[-1, 1]]}
+  - name: target
+    type: tensor
+    dtypes: {values: [int64]}
+    shapes:
+      dim_numbers: {values: [1]}
+      dim_values:
+        - {values: [1]}  # 占位，生成器用 N 覆盖
+    ranges:
+      valid: {values: [[0, 1]]}  # 生成器按 C 写入固定标签

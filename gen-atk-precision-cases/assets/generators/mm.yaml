@@ -1,0 +1,53 @@
+# 测试目的：改变两矩阵的尺寸，验证内维相等时的矩阵乘法。
+# API 名称：torch.mm
+# API 签名：torch.mm(input, mat2, *, out=None)
+#
+# 覆盖维度表：
+# | 覆盖维度 | 说明 | 覆盖情况 |
+# | --- | --- | --- |
+# | shape | [M,K] 与 [K,N] | 二维，K 由 input 决定 |
+# | dtype | 两个输入类型 | 仅 FP32 |
+# | device | CPU、GPU、NPU | 待执行 |
+# | 参数枚举 | 枚举选项 | 当前重载无枚举参数 |
+# | 可选参数 | out | 仅省略 |
+# | in-place 变体 | 原地矩阵乘法 | 不适用，当前接口无原地变体 |
+# | out= 参数 | 预分配输出 | 仅省略 |
+# | 广播 | 两个输入广播 | 不适用，mm 不支持广播 |
+# | 连续性 | 连续、非连续输入 | 未构造非连续视图 |
+# | 混合设备输入 | 两矩阵位于不同设备 | 未覆盖 |
+# | 异常路径 | 内维不等 | 未覆盖 |
+#
+# 未覆盖项及原因：
+# - 本例只抽取正尺寸的 FP32 矩阵，未覆盖空维、其他类型、非连续视图及显式输出参数。
+# - 生成器强制内维相等，异设备和内维不等的负例另列。
+#
+# 注意：CPU 提供 Golden，GPU 提供对照。核对输出形状 [M,N]。
+name: torch.mm
+api: pytorch
+api_type: function
+generate: mm_inner
+standard: {acc: cv_fused_double_benchmark}
+dtype_numbers: 6
+extra_numbers: 0
+backward: false
+inputs:
+  - name: input
+    type: tensor
+    dtypes: {values: [fp32]}
+    shapes:
+      dim_numbers: {values: [2]}
+      dim_values:
+        - {values: [2, 4, 8]}
+        - {values: [3, 7, 16]}
+    ranges:
+      valid: {values: [[-1, 1]]}
+  - name: mat2
+    type: tensor
+    dtypes: {values: [fp32]}
+    shapes:
+      dim_numbers: {values: [2]}
+      dim_values:
+        - {values: [1]}  # 占位，生成器用 input 的列数覆盖
+        - {values: [5, 9, 32]}
+    ranges:
+      valid: {values: [[-1, 1]]}

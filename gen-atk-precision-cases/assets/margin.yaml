@@ -1,0 +1,63 @@
+# 测试目的：验证多分类间隔损失的计算结果及标签与输入形状的对应关系。
+# API 名称：torch.nn.MultiMarginLoss
+# API 签名：torch.nn.MultiMarginLoss(p=1, margin=1.0, weight=None, size_average=None, reduce=None, reduction='mean')
+#
+# 覆盖维度表：
+# | 覆盖维度      | 说明                   | 覆盖情况                     |
+# | ------------- | ---------------------- | ---------------------------- |
+# | shape         | 输入 [N,C]、标签 [N]   | 已覆盖 [3,5] 配 [3]          |
+# | dtype         | 输入和标签类型         | 仅 FP32 输入、INT64 标签     |
+# | device        | CPU、GPU、NPU          | 待执行，当前仅核对用例配置   |
+# | 参数枚举      | p、reduction           | 仅 p=1，reduction 使用默认值 |
+# | 可选参数      | 构造参数省略与显式传入 | 仅显式传 p                   |
+# | in-place 变体 | 原地损失计算           | 不适用，无原地变体           |
+# | out= 参数     | 预分配输出             | 不适用，接口不接受 out       |
+# | 广播          | 标签与输入广播         | 不适用，标签与样本一一对应   |
+# | 格式与连续性  | 实际格式、连续及非连续输入 | 格式未核实，未构造非连续输入 |
+# | 混合设备输入  | 输入和标签位于不同设备 | 未覆盖                       |
+# | 异常路径      | 越界标签、权重长度错误 | 未覆盖                       |
+#
+# 覆盖统计：本例仅演示抽样。正式用例按正反向分别列出四组分布条数、dtype × rank、正交组合和特殊场景覆盖情况。
+# 未覆盖项及原因：
+# - 仅配置批量 FP32 输入，缺单样本 [C] 配标量标签、其他适用类型和非连续视图。
+# - 构造参数固定为 p=1，缺省略 p、p=2、非默认 margin、带权重及 reduction='none' 或 'sum' 的调用。
+# - 标签在合法范围内随机生成，无法确认是否命中 0 和 C-1。
+# - 示例只生成同设备正常前向调用，未构造异设备输入、非法标签或错误长度的权重。
+#
+# 注意：每个样本对应一个标签，合法类别为 0 到 C-1。离线比对以 CPU 为 Golden，GPU 提供对照。
+
+name: torch.nn.MultiMarginLoss
+api: pytorch
+api_type: method
+generate: default
+standard:
+  acc: cv_fused_double_benchmark
+dtype_numbers: 1
+extra_numbers: 0
+backward: false
+method_inputs:
+  - name: p
+    type: attr
+    dtypes: {values: [int]}
+    ranges:
+      valid: {values: [1]}
+inputs:
+  - name: input
+    type: tensor
+    dtypes: {values: [fp32]}
+    shapes:
+      dim_numbers: {values: [2]}
+      dim_values:
+        - {values: [3]}
+        - {values: [5]}
+    ranges:
+      valid: {values: [[-1, 1]]}
+  - name: target
+    type: tensor
+    dtypes: {values: [int64]}
+    shapes:
+      dim_numbers: {values: [1]}
+      dim_values:
+        - {values: [3]}
+    ranges:
+      valid: {values: [[0, 4]]}

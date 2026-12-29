@@ -1,0 +1,5 @@
+{
+  "mode": "local",
+  "python": "python",
+  "workdir": "/tmp/atk-validation"
+}

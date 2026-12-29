@@ -1,0 +1,18 @@
+{
+  "torch_version": "2.15.0",
+  "pytorch_source": "",
+  "apis": [
+    {
+      "name": "torch.nn.functional.gelu",
+      "signature": "gelu(input, approximate='none')",
+      "description": "逐元素高斯误差线性单元。approximate 支持 none 和 tanh，检查默认值、显式选项、输入 dtype、特殊值与反向梯度。",
+      "materials": []
+    },
+    {
+      "name": "torch.add",
+      "signature": "torch.add(input, other, *, alpha=1, out=None)",
+      "description": "按元素计算 input + alpha × other。覆盖广播、类型提升、标量和 out 写回。",
+      "materials": []
+    }
+  ]
+}

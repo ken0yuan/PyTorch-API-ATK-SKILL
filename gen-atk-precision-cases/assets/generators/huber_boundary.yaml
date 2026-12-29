@@ -1,0 +1,55 @@
+# 测试目的：验证 Huber 损失在正负 delta 及其两侧的分支计算。
+# API 名称：torch.nn.HuberLoss
+# API 签名：HuberLoss(reduction='mean', delta=1.0)(input, target)
+#
+# 覆盖维度表：
+# | 覆盖维度 | 说明 | 覆盖情况 |
+# | --- | --- | --- |
+# | shape | 一维同形 | 两个 [7] 输入 |
+# | dtype | 浮点张量 | FP32 |
+# | device | 设备结果对照 | 待执行 |
+# | 参数枚举 | reduction | 仅 none，逐元素保留结果 |
+# | 可选参数 | delta | 显式传 1.0 |
+# | 原地变体 | 原地更新 | 当前入口无原地变体 |
+# | out= | 预分配输出 | 当前入口不接受 out |
+# | 广播 | 不同形状 | 未覆盖 |
+# | 连续性 | 布局 | 仅连续 |
+# | 混合设备 | 跨设备输入 | 未覆盖 |
+# | 异常路径 | 非法 delta | 未覆盖 |
+#
+# 未覆盖项及原因：
+# - 单条示例只验证 FP32 分界点，未展开其他 dtype、形状、布局、归约和参数组合。
+# - 限于同设备正向合法输入，混合设备、异常和反向需另行设计。
+# 注意：生成器覆盖占位值。检查 input-target 在正负阈值的两侧均有值。
+name: torch.nn.HuberLoss
+api: pytorch
+api_type: method
+generate: huber_boundary
+standard: {acc: cv_fused_double_benchmark}
+dtype_numbers: 1
+extra_numbers: 0
+backward: false
+method_inputs:
+  - name: reduction
+    type: attr
+    dtypes: {values: [string]}
+    ranges: {valid: {values: [none]}}
+  - name: delta
+    type: attr
+    dtypes: {values: [double]}
+    ranges: {valid: {values: [1.0]}}
+inputs:
+  - name: input
+    type: tensor
+    dtypes: {values: [fp32]}
+    shapes:
+      dim_numbers: {values: [1]}
+      dim_values: [{values: [7]}]
+    ranges: {valid: {values: [[-1, 1]]}}
+  - name: target
+    type: tensor
+    dtypes: {values: [fp32]}
+    shapes:
+      dim_numbers: {values: [1]}
+      dim_values: [{values: [7]}]
+    ranges: {valid: {values: [[-1, 1]]}}

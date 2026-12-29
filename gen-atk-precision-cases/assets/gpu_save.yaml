@@ -1,0 +1,4 @@
+nodes:
+  - backend: gpu
+    devices: [0]
+    task: [accuracy]

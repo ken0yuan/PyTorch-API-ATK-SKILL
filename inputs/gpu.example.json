@@ -1,0 +1,6 @@
+{
+  "mode": "ssh",
+  "host": "my-gpu",
+  "python": "/opt/venvs/atk/bin/python",
+  "workdir": "/tmp/atk-validation"
+}

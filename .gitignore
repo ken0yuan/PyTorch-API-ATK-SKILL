@@ -1,0 +1,14 @@
+/runs/
+/inputs/*
+!/inputs/*.example.json
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.pem
+*.key
+*.pt
+*.bin
+*.tar.gz
+*.zip

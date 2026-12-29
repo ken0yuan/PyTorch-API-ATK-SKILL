@@ -1,0 +1,4 @@
+interface:
+  display_name: "ATK 用例生成与 GPU 执行"
+  short_description: "生成原生 ATK JSON，或在 GPU 上导出精度对照、验证确定性并采集内存"
+  default_prompt: "使用 $gen-atk-precision-cases 分析计算类 API 的输入覆盖并生成原生 ATK JSON。使用 gpu_compare=false，交由上层独立检视通过后通过本地或 SSH 执行。也可以直接执行已有的双标杆 JSON。"
