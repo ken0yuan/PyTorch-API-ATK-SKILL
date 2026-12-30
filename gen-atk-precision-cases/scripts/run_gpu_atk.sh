@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Linux / Bash / ATK 26.9.8. 每次调用只接收一个 API 的原生 JSON。
+# Linux / Bash / ATK 26.12.25. 每次调用只接收一个 API 的原生 JSON。
 set -euo pipefail
 usage() {
   echo 'DC_IDS=ID[,ID...] bash scripts/run_gpu_atk.sh --case FILE.json [--memory-id auto|ID[,ID...] | --no-memory]' >&2

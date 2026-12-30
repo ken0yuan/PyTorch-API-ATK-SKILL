@@ -31,7 +31,7 @@ description: 自动获取目标版本的 PyTorch API 资料，生成原生 ATK �
 ## 1. 自动获取资料并检查环境
 
 1. 从给定地址下载或复用匹配目标版本的 PyTorch 源码，记录实际版本和提交号。逐 API 下载同版本官方文档，从源码定位公开签名、实现、OpInfo 和原生测试，覆盖全部公开重载。缺少对应 HTML 时使用同版源码、docstring 和测试，禁止静默切换到其他版本。
-2. 使用现有登录配置连接 GPU 和 NPU，自动探测 Python 环境、PyTorch、ATK、可用卡号和可写工作目录。GPU 核对 CUDA，NPU 核对 torch_npu、CANN 和机型。为本批次分配独立任务目录。
+2. 使用现有登录配置连接 GPU 和 NPU，自动探测 Python 环境、PyTorch、ATK、可用卡号和可写工作目录。生成、GPU 和 NPU 环境均按[前置准备](gen-atk-precision-cases/README.md#前置准备)核对 ATK 26.12.25、依赖及内置比较器。GPU 核对 CUDA，NPU 核对 torch_npu、CANN 和机型。为本批次分配独立任务目录。
 3. 主会话根据上述结果准备 `run.py` 所需的 `inputs/apis.json` 和 `inputs/gpu.json`，保留已有配置，记录 NPU 执行环境。运行 `python run.py list` 和 `python run.py check` 核对清单和 GPU 环境。调用方无需准备参考材料或填写配置文件。
 
 记录批次号和开始时间。源码版本无法核实时标明受影响的 API。设备受阻时仍可继续生成和检视。

@@ -1,4 +1,4 @@
-"""ATK 26.9.8 用例生成示例，仅由 atk case -p 加载。"""
+"""ATK 用例生成示例，仅由 atk case -p 加载。"""
 from atk.case_generator.generator.base_generator import CaseGenerator
 from atk.case_generator.generator.generate_types import GENERATOR_REGISTRY
 
@@ -39,7 +39,7 @@ class HuberBoundary(CaseGenerator):
             raise ValueError("No finite FP32 value above delta")
         values = [-hi, -float(d), -lo, 0.0, lo, float(d), hi]
         x.shape, target.shape = [len(values)], [len(values)]
-        # ATK 26.9.8 先对候选记录做哈希。内层用元组，写入 JSON 后为数组。
+        # ATK 先对候选记录做哈希。内层用元组，写入 JSON 后为数组。
         x.range_values = [tuple(values)]
         target.range_values = [(0.0,) * len(values)]
         return case

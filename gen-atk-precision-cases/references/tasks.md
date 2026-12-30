@@ -62,7 +62,7 @@
 
 ## GPU runner 如何选例
 
-以下命令说明随包提供的 [GPU 脚本](../scripts/run_gpu_atk.sh) 如何使用 ATK 26.9.8 选例，调用端只提交 JSON。脚本将 `MEM` 设为逗号分隔的全部内存 ID，`-bl` 排除这些 ID，`-wl` 只跑这些 ID。若每条均指定了 `default_seed`，各命令都加 `--disable_id_seed`。
+以下命令说明随包提供的 [GPU 脚本](../scripts/run_gpu_atk.sh) 如何使用 ATK 26.12.25 选例，调用端只提交 JSON。脚本将 `MEM` 设为逗号分隔的全部内存 ID，`-bl` 排除这些 ID，`-wl` 只跑这些 ID。若每条均指定了 `default_seed`，各命令都加 `--disable_id_seed`。
 
 ```bash
 CASE=torch_add.json

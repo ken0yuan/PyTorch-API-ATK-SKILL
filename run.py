@@ -121,12 +121,18 @@ def env(cfg, card):
 
 def probe(cfg, card, version):
     code = """import sys,torch,atk
-from atk.tasks.post_process import get_accuracy_provider
-print('PyTorch',torch.__version__,'CUDA',torch.version.cuda,'ATK',atk.__file__)
+from importlib.metadata import version
+print('PyTorch',torch.__version__,'CUDA',torch.version.cuda,'ATK',version('atk'),'pydantic',version('pydantic'))
+if (version('atk'), version('pydantic')) != ('26.12.25', '2.9.0'):
+    raise SystemExit('Expected ATK 26.12.25 and pydantic 2.9.0')
+from atk.tasks.task_plugins_register import AccuracyFactory, init_task_registry
 if torch.__version__.split('+')[0] != sys.argv[1].split('+')[0]: raise SystemExit('PyTorch version mismatch')
 if not torch.cuda.is_available(): raise SystemExit('CUDA unavailable')
 print(torch.cuda.get_device_name(0),torch.cuda.mem_get_info(0))
-if get_accuracy_provider('cv_fused_double_benchmark') != 'private': raise SystemExit('ATK precision extension unavailable')
+init_task_registry()
+for name in ('cv_fused_double_benchmark', 'single_bm'):
+    if not AccuracyFactory.get_accuracy(name).__module__.startswith('atk.'):
+        raise SystemExit(f'ATK built-in comparator unavailable: {name}')
 """
     invoke(cfg, env(cfg, card) + 'command -v tar sha256sum >/dev/null\n'
            + '"$ATK_PYTHON" -c ' + shlex.quote(code) + ' ' + shlex.quote(version), check=True)

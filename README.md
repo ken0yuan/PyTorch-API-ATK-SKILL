@@ -18,9 +18,9 @@ API 的 `name` 必填，`signature` 指定调用范围，省略时覆盖公开�
 
 ## 2. 准备环境
 
-- 控制端用 Python 3.10+，本地生成端安装目标版 PyTorch 和 ATK。命令见[环境准备](gen-atk-precision-cases/README.md)。
-- GPU 端使用 Linux、Bash、tar、sha256sum、匹配的 CUDA PyTorch、ATK 26.9.8 和双标杆精度扩展。本机 CUDA 用 Linux 或在已启用 GPU 的 WSL 中运行。Windows 控制端可直接使用 SSH。
-- GPU、NPU 分别需要 `nvidia-smi`、`npu-smi`。NPU 端需匹配的 CANN、torch_npu、ATK 和双标杆扩展。
+- 控制端用 Python 3.10+，用例生成、GPU 和 NPU 环境均使用目标版 PyTorch 和 ATK 26.12.25。命令见[环境准备](gen-atk-precision-cases/README.md)。
+- GPU 端使用 Linux、Bash、tar、sha256sum、匹配的 CUDA PyTorch。本机 CUDA 用 Linux 或在已启用 GPU 的 WSL 中运行。Windows 控制端可直接使用 SSH。
+- GPU、NPU 分别需要 `nvidia-smi`、`npu-smi`。NPU 端需匹配的 CANN 和 torch_npu。
 - SSH 模式使用本机 OpenSSH 配置和密钥代理，端口、用户和跳板机写入 SSH 配置。预先核对主机指纹并测试 `ssh my-gpu hostname`。脚本要求已受信任的主机和非交互登录。不要在目录里存放密码、令牌或私钥。
 - 准备足够的工作区和归档空间。远端保留原始结果，脚本不会自动清理。每次只传一份已审 JSON、执行脚本和三个 GPU 节点 YAML，API 资料、评审记录和生成器留在本地。
 

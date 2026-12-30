@@ -71,7 +71,7 @@ python -m atk case -f margin_batch.yaml -p constraints.py -s 1234
 | `result/mm/json/all_mm.json` | 左矩阵列数等于右矩阵行数 |
 | `result/margin_batch/json/all_margin_batch.json` | 标签长度为 N，前两个值是 0、C−1，其余值都在合法范围内 |
 
-本地 ATK 26.9.8 运行这两个示例时，各抽出 6 条，按实际输入组合去重后各有 5 条。回到 [Step 2](../steps/step2-generate.md) 对照场景表补缺。**只有生成时需要 `-p`，执行时每个 API 只用一份原生 JSON。**
+ATK 26.12.25 运行这两个示例时，各抽出 6 条，按实际输入组合去重后各有 5 条。回到 [Step 2](../steps/step2-generate.md) 对照场景表补缺。**只有生成时需要 `-p`，执行时每个 API 只用一份原生 JSON。**
 
 ## 例 3　按 HuberLoss 的公式构造边界输入
 

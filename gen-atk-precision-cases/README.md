@@ -1,22 +1,30 @@
 # ATK 环境准备
 
-入口见[独立包说明](../README.md)。本地生成端需要 Python、目标版本 PyTorch 和 ATK。GPU 端需要匹配版本的 CUDA PyTorch、ATK 和精度扩展。同一台 Linux 主机可共用环境。
-
 ## 前置准备
 
-以下是 Linux x86_64 的环境准备命令，供用例生成环境和 runner 部署时参考。先安装 ATK 26.9.8。
+用例生成、GPU 导出和 NPU 验收统一使用 [AscendTest/ATK 26.12.25](https://gitcode.com/AscendTest/ATK/releases/tag/v26.12.25)。发行包内置单标杆和双标杆，无需另装精度插件。
+
+先激活目标 PyTorch 环境。以下命令适用于 Linux、CPython 3.11，按主机架构二选一。其他 Python 版本从发行页选择匹配的 wheel 和 SHA-256。
+
+### x86_64
 
 ```bash
-python -m pip install 'numpy==1.26.4' 'pydantic==2.13.4' 'git+https://gitcode.com/Ascend/ATK.git@57b2c741a78cf6ce34eab43b88739118cdac4871'
+python -m pip install 'numpy==1.26.4' 'pydantic==2.9.0' \
+  'https://gitcode.com/AscendTest/ATK/releases/download/v26.12.25/atk-26.12.25-cp311-cp311-linux_x86_64.whl#sha256=546c7c5fcdaaac7e8598fe0618454c76f5eef60e2476ce6ff4ee8acd407ee27a'
 ```
 
-GPU 环境再下载 [双标杆精度扩展 atk-private-precision 0.1.0](https://gitcode.com/AscendTest/ATK/releases/download/v26.9.24-%E5%86%85%E9%83%A8%E7%B2%BE%E5%BA%A6%E6%A0%87%E5%87%86%E5%8C%85/atk_private_precision-0.1.0-cp39-abi3-linux_x86_64.whl#sha256=2ad200cd871146eb8316deb1997a317e2bfd009f1e7f3b868d1f30d81a483916)，在下载目录执行以下命令。
+### aarch64
 
 ```bash
-python -m pip install ./atk_private_precision-0.1.0-cp39-abi3-linux_x86_64.whl
+python -m pip install 'numpy==1.26.4' 'pydantic==2.9.0' \
+  'https://gitcode.com/AscendTest/ATK/releases/download/v26.12.25/atk-26.12.25-cp311-cp311-linux_aarch64.whl#sha256=a167a84f3e34a1a2a06f4b4de3f6e887453ec90b5b41b35ae93e775d1361028e'
+```
+
+## 验证安装
+
+在每个执行环境中分别验证。GPU 的 CUDA 检查由[独立包](../README.md)的 `python run.py check` 执行。
+
+```bash
 python -m pip check
-python -c 'import torch; assert torch.cuda.is_available(), "GPU 不可用"'
-python -c 'from atk.tasks.post_process import get_accuracy_provider; assert get_accuracy_provider("cv_fused_double_benchmark") == "private", "双标杆比较器未加载"'
+python -c 'from importlib.metadata import version; from atk.tasks.task_plugins_register import AccuracyFactory, init_task_registry; init_task_registry(); assert (version("atk"), version("pydantic")) == ("26.12.25", "2.9.0") and all(AccuracyFactory.get_accuracy(k).__module__.startswith("atk.") for k in ("cv_fused_double_benchmark", "single_bm"))'
 ```
-
-扩展依赖 `atk`、`torch`、`numpy`、`pandas`、`openpyxl`、`matplotlib`、`filelock`、`packaging` 和 `pydantic`。pip 会自动补齐缺少的依赖，安装时不要加 `--no-deps`。

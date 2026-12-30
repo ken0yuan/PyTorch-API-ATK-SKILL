@@ -5,7 +5,7 @@ description: 为 PyTorch 计算类 API 设计输入覆盖并生成原生 ATK JSO
 
 # ATK 用例生成与 GPU 执行
 
-首次使用前，按 [前置准备](README.md#前置准备) 安装 ATK。
+首次使用前，按[前置准备](README.md#前置准备)安装 ATK 26.12.25，验证内置单标杆和双标杆。
 
 ## 入口分流
 

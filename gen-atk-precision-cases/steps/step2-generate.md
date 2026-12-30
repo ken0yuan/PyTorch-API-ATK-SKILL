@@ -32,7 +32,7 @@
 | 参数联动，已有生成器能处理 | 在[已有生成器](../assets/generators/constraints.py)中核对输入顺序、维数和约束，填入 `@GENERATOR_REGISTRY.register(...)` 中的注册名 |
 | 需要新的联动规则 | 继承 `CaseGenerator`，在 `after_case_config` 中按实际输入修改关联参数并返回 `case`。将新注册名填入 YAML 的 `generate` |
 
-离群用例复用 ATK 原生 `outlier_values = [0.001, 1000]`，各数值张量可保留不同的基础分布。ATK 26.9.8 的整数均匀分布不会放大元素，不能仅凭配置计入离群组。放大后须满足 API 的有效输入值域。
+离群用例复用 ATK 原生 `outlier_values = [0.001, 1000]`，各数值张量可保留不同的基础分布。整数均匀分布须核对造数后是否实际放大元素，不能仅凭配置计入离群组。放大后须满足 API 的有效输入值域。
 
 ## 3. 生成 JSON
 
